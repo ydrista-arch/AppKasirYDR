@@ -1,12 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/cart_item.dart';
 
-//**---------------------------------------------------------------------------------------------- */
-//** Sesi 7 - Instruksi 2                                                                          */
-//** Buat folder baru bernama providers di dalam direktori lib/, lalu buat file cart_provider.dart */
-//** yang menerapkan ChangeNotifier beserta fungsi addToCart dan getter totalPrice.                */
-//**---------------------------------------------------------------------------------------------- */
-
 class CartProvider extends ChangeNotifier {
   //** Private state: Daftar item di dalam keranjang kasir */
   final List<HerbalProduct> _products = const [
@@ -172,6 +166,16 @@ class CartProvider extends ChangeNotifier {
     ),
   ];
 
+//**-------------------------------------------------------------------------------------------------------------- */
+//** Sesi 8 - Instruksi 2                                                                                          */
+//** Perbarui CartProvider dengan menambahkan fungsi incrementQuantity(String id) dan decrementQuantity(String id) */
+//** beserta logika auto-remove saat kuantitas mencapai nol.                                                       */
+//**                                                                                                               */
+//** Sesi 8 - Instruksi 3                                                                                          */
+//** Tambahkan getter totalAmount pada CartProvider untuk mengkalkulasi keseluruhan harga barang di keranjang      */
+//** secara otomatis.                                                                                              */
+//**-------------------------------------------------------------------------------------------------------------- */
+
   final Map<String, CartItem> _items = {};
   final List<TransactionRecord> _transactions = [];
 
@@ -189,7 +193,6 @@ class CartProvider extends ChangeNotifier {
 
   int get totalItemCount =>
       _items.values.fold(0, (sum, item) => sum + item.quantity);
-
 
   //** Getter untuk menghitung total harga dari item di dalam keranjang */
   int get totalPrice =>
@@ -215,7 +218,7 @@ class CartProvider extends ChangeNotifier {
 
   int getQuantity(String productId) => _items[productId]?.quantity ?? 0;
 
-//* Logika Tambah Produk ke Keranjang */
+//** Logika Tambah Produk ke Keranjang */
   void addToCart(HerbalProduct product) {
     if (_items.containsKey(product.id)) {
       _items[product.id]!.quantity += 1;
@@ -225,14 +228,15 @@ class CartProvider extends ChangeNotifier {
     notifyListeners(); //** Kirim sinyal pengumuman ke seluruh UI */
   }
 
-  //** Logika Tambah dan Kurangi Kuantitas Item di Keranjang */
+  //** Logika Tambah Kuantitas Item di Keranjang */
   void incrementQuantity(String id) {
     final item = _items[id];
     if (item == null) return;
     item.quantity += 1;
-    notifyListeners();
+    notifyListeners(); //** Memicu UI Refresh secara otomatis */
   }
 
+  //** Logika Kurangi Kuantitas Item di Keranjang */
   void decrementQuantity(String id) {
     final item = _items[id];
     if (item == null) return;

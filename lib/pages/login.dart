@@ -59,7 +59,10 @@ class _LoginPageState extends State<LoginPage> {
     if (_formKey.currentState!.validate()) {
       final emailInput = _emailController.text.trim();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login berhasil untuk $emailInput')),
+        SnackBar(
+          content: Text('Login berhasil untuk $emailInput'),
+          duration: const Duration(milliseconds: 900),
+        ),
       );
       
       //** Navigasi ke Halaman Shell (4 Tab) Utama */

@@ -14,6 +14,8 @@ class CatalogPage extends StatefulWidget {
 }
 
 class _CatalogPageState extends State<CatalogPage> {
+  static const Color _brandColor = Color(0xff3629B7);
+
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   String _selectedCategory = 'Semua';
@@ -22,6 +24,92 @@ class _CatalogPageState extends State<CatalogPage> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Widget _buildQuantityControls(
+    BuildContext context,
+    HerbalProduct product,
+    int qty,
+    Color productNameColor,
+  ) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        //** Tombol (-) */
+        SizedBox(
+          width: 34,
+          height: 34,
+          child: OutlinedButton(
+            onPressed: () {
+              //** jika qty == 1, decrementQuantity akan auto-remove item    */
+              //** sehingga qty jadi 0 dan card otomatis kembali ke "Tambah" */
+              context.read<CartProvider>().decrementQuantity(product.id);
+            },
+            style: OutlinedButton.styleFrom(
+              padding: EdgeInsets.zero,
+              backgroundColor: Colors.white,
+              foregroundColor: _brandColor,
+              side: const BorderSide(color: _brandColor, width: 1.2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: const Icon(Icons.remove, size: 17, color: _brandColor),
+          ),
+        ),
+
+        //** Kotak angka di tengah: bujursangkar tanpa border, bg shade50, warna teks = nama produk */
+        Container(
+          width: 134,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: _brandColor.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            '$qty',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: productNameColor,
+            ),
+          ),
+        ),
+
+        //** Tombol (+) */
+        SizedBox(
+          width: 34,
+          height: 34,
+          child: ElevatedButton(
+            onPressed: () {
+              context.read<CartProvider>().addToCart(product);
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      '${product.name} ditambahkan ke keranjang',
+                    ),
+                    duration: const Duration(milliseconds: 700),
+                  ),
+                );
+            },
+            style: ElevatedButton.styleFrom(
+              padding: EdgeInsets.zero,
+              elevation: 0,
+              backgroundColor: _brandColor,
+              foregroundColor: Colors.white,
+              side: const BorderSide(color: _brandColor, width: 1.2),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: const Icon(Icons.add, size: 17, color: Colors.white),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
@@ -42,6 +130,8 @@ class _CatalogPageState extends State<CatalogPage> {
       return matchesCategory && matchesSearch;
     }).toList();
 
+    const Color productNameColor = Color(0xFF111827);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -57,7 +147,6 @@ class _CatalogPageState extends State<CatalogPage> {
       ),
       body: Column(
         children: [
-          //** Pencarian Nama / SKU + Filter Jenis Produk */
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
             child: TextField(
@@ -88,17 +177,22 @@ class _CatalogPageState extends State<CatalogPage> {
             height: 38,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final category = categories[index];
                 return ChoiceChip(
                   label: Text(category,
                       style: const TextStyle(
                         fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                      )),
+                        fontWeight: FontWeight.bold,
+                        color: _brandColor),
+                      ),
+                  side: const BorderSide(color: _brandColor, width: 1.2),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  backgroundColor: Colors.white,
+                  selectedColor: _brandColor.withValues(alpha: 0.08),
                   selected: _selectedCategory == category,
                   onSelected: (_) => setState(() => _selectedCategory = category),
                 );
@@ -106,8 +200,6 @@ class _CatalogPageState extends State<CatalogPage> {
             ),
           ),
           const SizedBox(height: 8),
-
-          // GridView 2 Kolom (20 produk herbal)
           Expanded(
             child: filteredProducts.isEmpty
                 ? const Center(child: Text('Produk tidak ditemukan.'))
@@ -125,6 +217,10 @@ class _CatalogPageState extends State<CatalogPage> {
                       final HerbalProduct product = filteredProducts[index];
                       final int qty = provider.getQuantity(product.id);
 
+                      //** Jika qty == 0 Tampilkan tombol "Tambah" saja                          */
+                      //** termasuk setelah decrementQuantity habis atau removeItem di cart.dart */
+                      final bool showStepper =  qty > 0;
+
                       return Card(
                         color: Colors.white,
                         elevation: 2,
@@ -139,12 +235,12 @@ class _CatalogPageState extends State<CatalogPage> {
                                   Image.network(
                                     product.image,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => Container(
-                                      color: Colors.blue.shade50,
+                                    errorBuilder: (_, _, _) => Container(
+                                      color: _brandColor.withValues(alpha: 0.08),
                                       child: const Icon(
                                         Icons.medication,
                                         size: 44,
-                                        color: Colors.blue,
+                                        color: _brandColor,
                                       ),
                                     ),
                                   ),
@@ -186,53 +282,28 @@ class _CatalogPageState extends State<CatalogPage> {
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
+                                      color: productNameColor,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     formatRupiah(product.price),
                                     style: const TextStyle(
-                                      color: Colors.blue,
+                                      color: _brandColor,
                                       fontWeight: FontWeight.w700,
                                       fontSize: 13,
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      IconButton.filledTonal(
-                                        visualDensity: VisualDensity.compact,
-                                        onPressed: qty > 0
-                                            ? () => context
-                                                .read<CartProvider>()
-                                                .decrementQuantity(product.id)
-                                            : null,
-                                        icon: const Icon(Icons.remove, size: 18),
-                                      ),
-                                      Text(
-                                        '$qty',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                        ),
-                                      ),
-                                      IconButton.filled(
-                                        visualDensity: VisualDensity.compact,
+                                  const SizedBox(height: 8),
+                                  if (!showStepper)
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: 34,
+                                      child: OutlinedButton(
                                         onPressed: () {
-                                          //** -----------------------------------------------------------------*/
-                                          //** Sesi 7 - Instruksi poin 4                                        */
-                                          //** Hubungkan tombol tambah (+) pada halaman katalog produk Anda     */
-                                          //** menggunakan context.read<CartProvider>().addToCart(product)      */
-                                          //** disertai SnackBar pemberitahuan.                                 */
-                                          //** ---------------------------------------------------------------- */
-                                          //
-                                          //**Memanggil fungsi tambah tanpa memicu re-render widget ini secara utuh */
                                           context
                                               .read<CartProvider>()
                                               .addToCart(product);
-                                          //** Menampilkan SnackBar pemberitahuan bahwa produk telah ditambahkan ke keranjang */    
                                           ScaffoldMessenger.of(context)
                                             ..hideCurrentSnackBar()
                                             ..showSnackBar(
@@ -241,15 +312,40 @@ class _CatalogPageState extends State<CatalogPage> {
                                                   '${product.name} ditambahkan ke keranjang',
                                                 ),
                                                 duration: const Duration(
-                                                  milliseconds: 900,
+                                                  milliseconds: 700,
                                                 ),
                                               ),
                                             );
                                         },
-                                        icon: const Icon(Icons.add, size: 18),
+                                        style: OutlinedButton.styleFrom(
+                                          backgroundColor: Colors.white,
+                                          foregroundColor: _brandColor,
+                                          side: const BorderSide(
+                                            color: _brandColor,
+                                            width: 1.2,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                        child: const Text(
+                                          'Tambah',
+                                          style: TextStyle(
+                                            color: _brandColor,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 13,
+                                          ),
+                                        ),
                                       ),
-                                    ],
-                                  ),
+                                    )
+                                  else
+                                    _buildQuantityControls(
+                                      context,
+                                      product,
+                                      qty,
+                                      productNameColor,
+                                    ),
                                 ],
                               ),
                             ),
@@ -259,8 +355,6 @@ class _CatalogPageState extends State<CatalogPage> {
                     },
                   ),
           ),
-
-          //** Badge keranjang */
           if (provider.totalItemCount > 0)
             InkWell(
               onTap: () {
@@ -271,21 +365,19 @@ class _CatalogPageState extends State<CatalogPage> {
               },
               child: Container(
                 width: double.infinity,
-                color: AppColors.blueColor,
+                color: _brandColor,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
                 ),
                 child: Row(
                   children: [
-                    //** Badge Keranjang: Icon keranjang */
                     const Icon(
                       Icons.shopping_cart,
                       color: Colors.white,
                       size: 26,
                     ),
                     const SizedBox(width: 12),
-                    //** Badge Keranjang: Baris 1: Total item | Baris 2: Total Rupiah Rp. ...,- */
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,7 +404,6 @@ class _CatalogPageState extends State<CatalogPage> {
                         ],
                       ),
                     ),
-                    //** Badge Keranjang: Icon panah ke kanan */
                     const Icon(
                       Icons.arrow_forward,
                       color: Colors.white,

@@ -49,7 +49,10 @@ class HomePage extends StatelessWidget {
                     IconButton(
                       onPressed: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Tidak ada notifikasi baru')),
+                          const SnackBar(
+                            content: Text('Tidak ada notifikasi baru'),
+                            duration: Duration(milliseconds: 500),
+                            ),
                         );
                       },
                       icon: const Icon(Icons.notifications_none, color: Colors.black87),

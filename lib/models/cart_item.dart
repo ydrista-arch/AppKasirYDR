@@ -1,3 +1,10 @@
+//** ------------------------------------------------------------------------ */
+//** Sesi 8 - Instruksi 1:                                                    */
+//** Buatlah file model baru bernama cart_item.dart yang mendefinisikan       */
+//** struktur CartItem (id, title, price, quantity).                          */
+//** ------------------------------------------------------------------------ */
+
+//** Model untuk produk herbal */
 class HerbalProduct {
   final String id;
   final String sku;
@@ -23,7 +30,7 @@ class CartItem {
 
   CartItem({
     required this.product,
-    this.quantity = 1,
+    this.quantity = 1, //** Default kuantitas awal adalah 1 */
     this.note = '',
   });
 

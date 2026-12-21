@@ -4,11 +4,6 @@ import 'pages/colors.dart';
 import 'pages/login.dart';
 import 'providers/cart_provider.dart';
 
-//**----------------------------------------------------------------------------------- */
-//** Sesi 7 - Instruksi 3                                                               */
-//** Bungkus widget utama aplikasi Anda di main.dart menggunakan ChangeNotifierProvider */
-//**----------------------------------------------------------------------------------- */
-
 //** Inisialisasi provider di tingkat paling atas aplikasi */
 void main() {
   runApp(

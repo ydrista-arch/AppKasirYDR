@@ -8,6 +8,9 @@ import '../providers/cart_provider.dart';
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
+  static const Color _brandColor = Color(0xff3629B7);
+  static const Color _productNameColor = Color(0xFF111827);
+
   Future<void> _showNoteDialog(BuildContext context, CartItem item) async {
     final controller = TextEditingController(text: item.note);
 
@@ -90,6 +93,7 @@ class CartPage extends StatelessWidget {
                       labelText: isPercent
                           ? 'Persentase Diskon (0 - 100%)'
                           : 'Nominal Diskon (Rp)',
+                      labelStyle: const TextStyle(fontSize: 12),    
                       prefixText: isPercent ? null : 'Rp. ',
                       suffixText: isPercent ? '%' : null,
                       border: const OutlineInputBorder(),
@@ -156,7 +160,7 @@ class CartPage extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue,
+                      color: _brandColor,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -233,6 +237,8 @@ class CartPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -246,6 +252,14 @@ class CartPage extends StatelessWidget {
         ),        
         backgroundColor: Colors.white,
       ),
+
+      //** ----------------------------------------------------------------------------------------------- */
+      //** Sesi 8 - Instruksi 4                                                                            */
+      //** Terapkan widget Consumer pada halaman keranjang belanja (pages/cart.dart) untuk menampilkan     */
+      //** tombol kontrol kuantitas (+ / -) dan teks total harga tagihan secara real-time.                 */
+      //** ----------------------------------------------------------------------------------------------- */
+
+      //** Consumer untuk memantau perubahan pada CartProvider */
       body: Consumer<CartProvider>(
         builder: (context, provider, _) {
           final items = provider.cartItems;
@@ -258,7 +272,6 @@ class CartPage extends StatelessWidget {
               ),
             );
           }
-
           return Column(
             children: [
               //** Daftar Barang (ListView) */
@@ -286,13 +299,13 @@ class CartPage extends StatelessWidget {
                                     width: 60,
                                     height: 60,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => Container(
+                                    errorBuilder: (_, _, _) => Container(
                                       width: 60,
                                       height: 60,
-                                      color: Colors.blue.shade50,
-                                      child: const Icon(
+                                      color:_brandColor.withValues(alpha: 0.08),
+                                      child:  const Icon(
                                         Icons.medication,
-                                        color: Colors.blue,
+                                        color:_brandColor,
                                       ),
                                     ),
                                   ),
@@ -308,6 +321,7 @@ class CartPage extends StatelessWidget {
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
                                           fontSize: 14.5,
+                                          color: _productNameColor,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
@@ -322,10 +336,10 @@ class CartPage extends StatelessWidget {
                                         const SizedBox(height: 4),
                                         Text(
                                           'Catatan: ${item.note}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             fontStyle: FontStyle.italic,
-                                            color: Colors.blue,
+                                            color: Colors.grey,
                                           ),
                                         ),
                                       ],
@@ -348,38 +362,92 @@ class CartPage extends StatelessWidget {
                               children: [
                                 TextButton.icon(
                                   onPressed: () => _showNoteDialog(context, item),
-                                  icon: const Icon(Icons.edit_note, size: 18),
+                                  icon:  Icon(Icons.edit_note, size: 18,
+                                    color: AppColors.blueColor,
+                                  ),
                                   label: Text(
                                     item.note.isEmpty
                                         ? 'Catatan Khusus'
                                         : 'Ubah Catatan',
+                                    style: TextStyle(
+                                      color: AppColors.blueColor,
+                                    ),
                                   ),
                                 ),
                                 Row(
                                   children: [
-                                    IconButton.filledTonal(
-                                      visualDensity: VisualDensity.compact,
-                                      onPressed: () => provider
-                                          .decrementQuantity(item.product.id),
-                                      icon: const Icon(Icons.remove, size: 18),
+
+                                    //** Tombol Kontrol Kurangi (-) Kuantitas */
+                                    SizedBox(
+                                      width: 34,
+                                      height: 34,
+                                      child: OutlinedButton(
+                                        onPressed: () => provider
+                                            .decrementQuantity(item.product.id), //** Kurangi/Hapus */
+                                        style: OutlinedButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          backgroundColor: Colors.white,
+                                          foregroundColor: _brandColor,
+                                          side: const BorderSide(
+                                            color: _brandColor,
+                                            width: 1.2,
+                                          ),
+                                          shape: shape,
+                                        ),
+                                        child: const Icon(
+                                          Icons.remove,
+                                          size: 17,
+                                          color: _brandColor,
+                                        ),
+                                      ),
                                     ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 10,
+                                    const SizedBox(width: 6),
+
+                                    //** Kotak kuantitas di tengah */
+                                    Container(
+                                      width: 34,
+                                      height: 34,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            _brandColor.withValues(alpha: 0.08),
+                                        borderRadius: BorderRadius.circular(8),
                                       ),
                                       child: Text(
                                         '${item.quantity}',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 15,
+                                          fontSize: 14,
+                                          color: _productNameColor,
                                         ),
                                       ),
                                     ),
-                                    IconButton.filled(
-                                      visualDensity: VisualDensity.compact,
-                                      onPressed: () => provider
-                                          .incrementQuantity(item.product.id),
-                                      icon: const Icon(Icons.add, size: 18),
+                                    const SizedBox(width: 6),
+
+                                    //** Tombol Kontrol Tambah (+) Kuantitas */
+                                    SizedBox(
+                                      width: 34,
+                                      height: 34,
+                                      child: ElevatedButton(
+                                        onPressed: () => provider
+                                            .incrementQuantity(item.product.id), //** Tambah Kuantitas */
+                                        style: ElevatedButton.styleFrom(
+                                          padding: EdgeInsets.zero,
+                                          elevation: 0,
+                                          backgroundColor: _brandColor,
+                                          foregroundColor: Colors.white,
+                                          side: const BorderSide(
+                                            color: _brandColor,
+                                            width: 1.2,
+                                          ),
+                                          shape: shape,
+                                        ),
+                                        child: const Icon(
+                                          Icons.add,
+                                          size: 17,
+                                          color: Colors.white,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -433,19 +501,19 @@ class CartPage extends StatelessWidget {
                                 Text(
                                   'Diskon',
                                   style: TextStyle(
-                                    color: Colors.blue,
+                                    color: _brandColor,
                                     fontWeight: FontWeight.w600,
                                     decoration: TextDecoration.underline,
                                   ),
                                 ),
                                 SizedBox(width: 4),
-                                Icon(Icons.edit, size: 14, color: Colors.blue),
+                                Icon(Icons.edit, size: 14, color: _brandColor),
                               ],
                             ),
                             Text(
                               '- ${formatRupiah(provider.discountAmount)}',
                               style: const TextStyle(
-                                color: Colors.blue,
+                                color: _brandColor,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -454,6 +522,7 @@ class CartPage extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 16),
+                    //** Ringkasan Estimasi Tagihan Real-Time */
                     _RowSummary(
                       label: 'Estimasi Tagihan',
                       value: formatRupiah(
@@ -465,37 +534,104 @@ class CartPage extends StatelessWidget {
                     const SizedBox(height: 14),
                     Row(
                       children: [
+
+                        //** Tombol Draft */
                         Expanded(
-                          child: OutlinedButton(
-                            onPressed: () {
-                              provider.saveTransaction('Draft');
-                              Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Pesanan disimpan ke Draft'),
+                          child: SizedBox(
+                            height: 44,
+                            child: OutlinedButton(
+                              onPressed: () {
+                                provider.saveTransaction('Draft');
+                                Navigator.pop(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Pesanan disimpan ke Draft'),
+                                  ),
+                                );
+                              },
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: _brandColor,
+                                side: const BorderSide(
+                                  color: _brandColor,
+                                  width: 1.2,
                                 ),
-                              );
-                            },
-                            child: const Text('Draft'),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => provider.clearCart(),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Colors.red,
+                                shape: shape,
+                              ),
+                              child: const Text(
+                                'Draft',
+                                style: TextStyle(
+                                  color: _brandColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
-                            child: const Text('Hapus'),
                           ),
                         ),
                         const SizedBox(width: 8),
+
+                        //** Tombol Hapus */
+                        Expanded(
+                          child: SizedBox(
+                            height: 44,
+                            child: OutlinedButton(
+                              onPressed: () => provider.clearCart(),
+                              style: ButtonStyle(
+                                foregroundColor:
+                                    WidgetStateProperty.all(Colors.red),
+                                backgroundColor:
+                                    WidgetStateProperty.resolveWith((states) {
+                                  if (states.contains(WidgetState.hovered)) {
+                                    return const Color(0xFFFFEBEE); // red.shade50
+                                  }
+                                  return Colors.white;
+                                }),
+                                side: WidgetStateProperty.all(
+                                  const BorderSide(
+                                    color: _brandColor,
+                                    width: 1.2,
+                                  ),
+                                ),
+                                shape: WidgetStateProperty.all(shape),
+                              ),
+                              child: const Text(
+                                'Hapus',
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+
+                        //** Tombol Lanjutkan */
                         Expanded(
                           flex: 2,
-                          child: FilledButton(
-                            onPressed: () =>
-                                _showCheckoutDialog(context, provider),
-                            child: const Text('Lanjutkan'),
+                          child: SizedBox(
+                            height: 44,
+                            child: ElevatedButton(
+                              onPressed: () =>
+                                  _showCheckoutDialog(context, provider),
+                              style: ElevatedButton.styleFrom(
+                                elevation: 0,
+                                backgroundColor: _brandColor,
+                                foregroundColor: Colors.white,
+                                side: const BorderSide(
+                                  color: _brandColor,
+                                  width: 1.2,
+                                ),
+                                shape: shape,
+                              ),
+                              child: const Text(
+                                'Lanjutkan',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -527,7 +663,7 @@ class _RowSummary extends StatelessWidget {
     final style = TextStyle(
       fontSize: isBold ? 16 : 14,
       fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-      color: isBold ? Colors.blue : Colors.black87,
+      color: isBold ? CartPage._brandColor : Colors.black87,
     );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
