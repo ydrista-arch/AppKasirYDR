@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
+import '../helpers/database_helper.dart';
 import '../models/cart_item.dart';
+import '../models/product_model.dart';
+import '../models/transaction_model.dart';
 
 class CartProvider extends ChangeNotifier {
-  //** Private state: Daftar item di dalam keranjang kasir */
-  final List<HerbalProduct> _products = const [
+  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+
+  static const List<HerbalProduct> _seedProducts = [ 
     HerbalProduct(
       id: '1',
       sku: 'SKU-MAD-001',
       name: 'Madu Hutan Murni 500ml',
       category: 'Madu & Cairan',
       price: 85000,
-      image: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=500&q=80',
+      image: 'https://down-id.img.susercontent.com/file/id-11134207-82251-mgbsk4zdtr7x68?auto=format&fit=crop&w=500&q=80',
+      unit: 50,
+      stock: 50
     ),
     HerbalProduct(
       id: '2',
@@ -18,7 +24,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Ekstrak Jahe Merah Hangat',
       category: 'Kapsul & Ekstrak',
       price: 35000,
-      image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=500&q=80',
+      image: 'https://down-id.img.susercontent.com/file/87fd9b32f8a96787748118e250fcd75e?auto=format&fit=crop&w=500&q=80',
+      unit: 40,
+      stock: 40
     ),
     HerbalProduct(
       id: '3',
@@ -26,7 +34,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Kapsul Temulawak Organik',
       category: 'Kapsul & Ekstrak',
       price: 55000,
-      image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=500&q=80',
+      image: 'https://images.alodokter.com/dk0z4ums3/image/upload/c_scale,h_750,w_750/v1/production/pharmacy/products/1777434935_sari_temu?auto=format&fit=crop&w=500&q=80',
+      unit: 35,
+      stock: 35      
     ),
     HerbalProduct(
       id: '4',
@@ -35,6 +45,8 @@ class CartProvider extends ChangeNotifier {
       category: 'Teh & Minyak',
       price: 68000,
       image: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=500&q=80',
+      unit: 30,
+      stock: 30      
     ),
     HerbalProduct(
       id: '5',
@@ -43,6 +55,8 @@ class CartProvider extends ChangeNotifier {
       category: 'Teh & Minyak',
       price: 28000,
       image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=500&q=80',
+      unit: 60,
+      stock: 60      
     ),
     HerbalProduct(
       id: '6',
@@ -50,7 +64,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Habbatussauda Oil 60 Kapsul',
       category: 'Kapsul & Ekstrak',
       price: 75000,
-      image: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&w=500&q=80',
+      image: 'https://down-id.img.susercontent.com/file/id-11134207-7r98w-llth3yzt7oo150@resize_w450_nl.webp?auto=format&fit=crop&w=500&q=80',
+      unit: 25,
+      stock: 25      
     ),
     HerbalProduct(
       id: '7',
@@ -58,7 +74,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Kunyit Asam Cair Alami',
       category: 'Madu & Cairan',
       price: 24000,
-      image: 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=500&q=80',
+      image: 'https://sidomunculstore.com/cdn/shop/articles/thumbnail_264.jpg?auto=format&fit=crop&w=500&q=80',
+      unit: 45,
+      stock: 45
     ),
     HerbalProduct(
       id: '8',
@@ -66,7 +84,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Ekstrak Daun Kelor Kapsul',
       category: 'Kapsul & Ekstrak',
       price: 49000,
-      image: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=500&q=80',
+      image: 'https://d3bbrrd0qs69m4.cloudfront.net/images/product/large/apotek_online_k24klik_202612221054211152122_K-LOR-EKSTRAK-DAUN-KELOR--1-botol-isi-60-kapsul-.png?auto=format&fit=crop&w=500&q=80',
+      unit: 32,
+      stock: 32
     ),
     HerbalProduct(
       id: '9',
@@ -74,7 +94,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Propolis Trigona Tetes 15ml',
       category: 'Madu & Cairan',
       price: 95000,
-      image: 'https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?auto=format&fit=crop&w=500&q=80',
+      image: 'https://down-id.img.susercontent.com/file/id-11134207-7rbk6-m9tke5bchp9vee_tn?auto=format&fit=crop&w=500&q=80',
+      unit: 20,
+      stock: 20
     ),
     HerbalProduct(
       id: '10',
@@ -83,6 +105,8 @@ class CartProvider extends ChangeNotifier {
       category: 'Teh & Minyak',
       price: 32000,
       image: 'https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?auto=format&fit=crop&w=500&q=80',
+      unit: 50,
+      stock: 50
     ),
     HerbalProduct(
       id: '11',
@@ -90,7 +114,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Kapsul Kumis Kucing Herbal',
       category: 'Kapsul & Ekstrak',
       price: 46000,
-      image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=500&q=80',
+      image: 'https://down-id.img.susercontent.com/file/id-11134207-7rasf-m2bw3fyxnkgz33_tn?auto=format&fit=crop&w=500&q=80',
+      unit: 28,
+      stock: 28
     ),
     HerbalProduct(
       id: '12',
@@ -99,6 +125,8 @@ class CartProvider extends ChangeNotifier {
       category: 'Teh & Minyak',
       price: 38000,
       image: 'https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=500&q=80',
+      unit: 40,
+      stock: 40
     ),
     HerbalProduct(
       id: '13',
@@ -106,7 +134,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Sari Mengkudu Murni 500ml',
       category: 'Madu & Cairan',
       price: 62000,
-      image: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=500&q=80',
+      image: 'https://down-id.img.susercontent.com/file/sg-11134201-7qvg1-liiz0jk9iqz12f@resize_w450_nl.webp?auto=format&fit=crop&w=500&q=80',
+      unit: 22,
+      stock: 22
     ),
     HerbalProduct(
       id: '14',
@@ -114,7 +144,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Bawang Putih Tunggal Kapsul',
       category: 'Kapsul & Ekstrak',
       price: 52000,
-      image: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=500&q=80',
+      image: 'https://img.lazcdn.com/g/p/6c4fa2ca08f8d1bc88b92120e4791fe3.jpg_720x720q80.jpg_.webp?auto=format&fit=crop&w=500&q=80',
+      unit: 35,
+      stock: 35
     ),
     HerbalProduct(
       id: '15',
@@ -122,7 +154,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Teh Jati Cina Daun Herbal',
       category: 'Teh & Minyak',
       price: 27000,
-      image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=500&q=80',
+      image: 'https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/103/MTA-185188350/no_brand_full01_izgrvhas.webp?auto=format&fit=crop&w=500&q=80',
+      unit: 55,
+      stock: 55
     ),
     HerbalProduct(
       id: '16',
@@ -130,7 +164,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Madu Klanceng Murni 250ml',
       category: 'Madu & Cairan',
       price: 78000,
-      image: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=500&q=80',
+      image: 'https://down-id.img.susercontent.com/file/id-11134207-7rasa-m1a020c0glut29_tn?auto=format&fit=crop&w=500&q=80',
+      unit: 18,
+      stock: 18
     ),
     HerbalProduct(
       id: '17',
@@ -138,7 +174,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Ekstrak Sambiloto Kapsul',
       category: 'Kapsul & Ekstrak',
       price: 44000,
-      image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=500&q=80',
+      image: 'https://img.lazcdn.com/g/p/3b19bf85f8fc13955667301a4201bc70.jpg_720x720q80.jpg_.webp?auto=format&fit=crop&w=500&q=80',
+      unit: 30,
+      stock: 30
     ),
     HerbalProduct(
       id: '18',
@@ -146,7 +184,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Minyak Kemiri Rambut Alami',
       category: 'Teh & Minyak',
       price: 41000,
-      image: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=500&q=80',
+      image: 'https://images.alodokter.com/dk0z4ums3/image/upload/v1784615865/attached_image/minyak-kemiri-terbaik-untuk-rambut-sehat-dan-lebat-4-alodokter.jpg?auto=format&fit=crop&w=500&q=80',
+      unit: 26,
+      stock: 26
     ),
     HerbalProduct(
       id: '19',
@@ -154,7 +194,9 @@ class CartProvider extends ChangeNotifier {
       name: 'Sirup Kencur Hangat Herbal',
       category: 'Madu & Cairan',
       price: 29000,
-      image: 'https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=500&q=80',
+      image: 'https://down-id.img.susercontent.com/file/id-11134207-81ztn-mf4vbptc28lq81@resize_w450_nl.webp?auto=format&fit=crop&w=500&q=80',
+      unit: 42,
+      stock: 42
     ),
     HerbalProduct(
       id: '20',
@@ -162,20 +204,13 @@ class CartProvider extends ChangeNotifier {
       name: 'Kapsul Pegagan Daya Ingat',
       category: 'Kapsul & Ekstrak',
       price: 58000,
-      image: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?auto=format&fit=crop&w=500&q=80',
+      image: 'https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/101/MTA-180983125/brd-44261_herbal-indo-utama-pegagan-meningkatkan-daya-ingat-dan-sirkulasi-darah_full01-4ecbcc8d.jpg?auto=format&fit=crop&w=500&q=80',
+      unit: 24,
+      stock: 24
     ),
   ];
 
-//**-------------------------------------------------------------------------------------------------------------- */
-//** Sesi 8 - Instruksi 2                                                                                          */
-//** Perbarui CartProvider dengan menambahkan fungsi incrementQuantity(String id) dan decrementQuantity(String id) */
-//** beserta logika auto-remove saat kuantitas mencapai nol.                                                       */
-//**                                                                                                               */
-//** Sesi 8 - Instruksi 3                                                                                          */
-//** Tambahkan getter totalAmount pada CartProvider untuk mengkalkulasi keseluruhan harga barang di keranjang      */
-//** secara otomatis.                                                                                              */
-//**-------------------------------------------------------------------------------------------------------------- */
-
+  List<HerbalProduct> _products = List.of(_seedProducts);
   final Map<String, CartItem> _items = {};
   final List<TransactionRecord> _transactions = [];
 
@@ -184,7 +219,7 @@ class CartProvider extends ChangeNotifier {
   static const double _taxRate = 0.11;
 
   //** Getter untuk membaca data dari luar */
-  List<HerbalProduct> get products => _products;
+  List<HerbalProduct> get products => List.unmodifiable(_products);
   List<CartItem> get cartItems => _items.values.toList();
   List<TransactionRecord> get transactions => List.unmodifiable(_transactions);
 
@@ -218,22 +253,41 @@ class CartProvider extends ChangeNotifier {
 
   int getQuantity(String productId) => _items[productId]?.quantity ?? 0;
 
-//** Logika Tambah Produk ke Keranjang */
+  Future<void> initFromDatabase() async {
+    await _dbHelper.seedDefaultProducts(
+      _seedProducts.map(ProductModel.fromHerbalProduct).toList(),
+    );
+    final dbProducts = await _dbHelper.getProducts();
+    if (dbProducts.isNotEmpty) {
+      _products = dbProducts.map((e) => e.toHerbalProduct()).toList();
+    }
+    final dbTransactions = await _dbHelper.getTransactions();
+    _transactions
+      ..clear()
+      ..addAll(dbTransactions.map((e) => e.toRecord()));
+    notifyListeners();
+  }
+
+  //** Logika Tambah Produk ke Keranjang */
   void addToCart(HerbalProduct product) {
+    if (product.stock <= 0) return;
     if (_items.containsKey(product.id)) {
-      _items[product.id]!.quantity += 1;
+      if (_items[product.id]!.quantity < product.stock) {
+        _items[product.id]!.quantity += 1;
+      }
     } else {
       _items[product.id] = CartItem(product: product, quantity: 1);
     }
     notifyListeners(); //** Kirim sinyal pengumuman ke seluruh UI */
   }
 
-  //** Logika Tambah Kuantitas Item di Keranjang */
   void incrementQuantity(String id) {
     final item = _items[id];
     if (item == null) return;
-    item.quantity += 1;
-    notifyListeners(); //** Memicu UI Refresh secara otomatis */
+    if (item.quantity < item.product.stock) {
+      item.quantity += 1;
+      notifyListeners(); //** Memicu UI Refresh secara otomatis */
+    }
   }
 
   //** Logika Kurangi Kuantitas Item di Keranjang */
@@ -284,28 +338,60 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void saveTransaction(String status) {
+  Future<void> saveTransaction(
+    String status, {
+    int cashReceived = 0,
+    int changeAmount = 0,
+  } )  async {  
     if (_items.isEmpty) return;
+
+    final itemsCopy = _items.values
+        .map(
+          (e) => CartItem(
+            product: e.product,
+            quantity: e.quantity,
+            note: e.note,
+          ),
+        )
+        .toList();
+
+    final int finalTotal = totalAmount;
+    final int safeCashReceived = status == 'Selesai'
+        ? (cashReceived < finalTotal ? finalTotal : cashReceived)
+        : 0;
+    final int safeChangeAmount = status == 'Selesai'
+        ? (changeAmount > 0
+            ? changeAmount
+            : (safeCashReceived - finalTotal).clamp(0, 999999999))
+        : 0;
 
     final record = TransactionRecord(
       id: 'TRX-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
       dateTime: DateTime.now(),
-      items: _items.values
-          .map(
-            (e) => CartItem(
-              product: e.product,
-              quantity: e.quantity,
-              note: e.note,
-            ),
-          )
-          .toList(),
+      items: itemsCopy,
       subtotal: totalPrice,
       tax: taxAmount,
       discount: discountAmount,
-      total: totalAmount,
+      total: finalTotal,
+      cashReceived: safeCashReceived,
+      changeAmount: safeChangeAmount,
       status: status,
     );
 
+  if (status == 'Selesai') {
+      //* Update Stock */
+      for (final item in itemsCopy) {
+        final idx = _products.indexWhere((p) => p.id == item.product.id);
+        if (idx != -1) {
+          final updatedStock =
+              (_products[idx].stock - item.quantity).clamp(0, _products[idx].unit);
+          _products[idx] = _products[idx].copyWith(stock: updatedStock);
+          await _dbHelper.updateProductStock(item.product.id, updatedStock);
+        }
+      }
+    }
+
+    await _dbHelper.insertTransaction(TransactionModel.fromRecord(record));
     _transactions.insert(0, record);
     clearCart();
   }

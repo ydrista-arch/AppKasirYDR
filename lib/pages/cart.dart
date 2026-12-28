@@ -47,6 +47,7 @@ class CartPage extends StatelessWidget {
     );
   }
 
+  //** Dialog Percent */
   Future<void> _showDiscountDialog(
     BuildContext context,
     CartProvider provider,
@@ -127,6 +128,7 @@ class CartPage extends StatelessWidget {
     );
   }
 
+  //* Dialog totalBayar */
   Future<void> _showCheckoutDialog(
     BuildContext context,
     CartProvider provider,
@@ -210,10 +212,17 @@ class CartPage extends StatelessWidget {
                   onPressed: () => Navigator.pop(dialogContext),
                   child: const Text('Kembali'),
                 ),
+
+                //** Tombol Lanjutkan dialog total bayar */
                 FilledButton(
                   onPressed: uangDiterima >= totalBayar
-                      ? () {
-                          provider.saveTransaction('Selesai');
+                      ? () async {
+                          await provider.saveTransaction(
+                            'Selesai',
+                            cashReceived: uangDiterima,
+                            changeAmount: kembalian,
+                          );
+                          if (!dialogContext.mounted || !context.mounted) return;
                           Navigator.pop(dialogContext);
                           Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -252,12 +261,6 @@ class CartPage extends StatelessWidget {
         ),        
         backgroundColor: Colors.white,
       ),
-
-      //** ----------------------------------------------------------------------------------------------- */
-      //** Sesi 8 - Instruksi 4                                                                            */
-      //** Terapkan widget Consumer pada halaman keranjang belanja (pages/cart.dart) untuk menampilkan     */
-      //** tombol kontrol kuantitas (+ / -) dan teks total harga tagihan secara real-time.                 */
-      //** ----------------------------------------------------------------------------------------------- */
 
       //** Consumer untuk memantau perubahan pada CartProvider */
       body: Consumer<CartProvider>(
@@ -540,8 +543,9 @@ class CartPage extends StatelessWidget {
                           child: SizedBox(
                             height: 44,
                             child: OutlinedButton(
-                              onPressed: () {
-                                provider.saveTransaction('Draft');
+                              onPressed: () async {
+                                await provider.saveTransaction('Draft');
+                                if (!context.mounted) return;
                                 Navigator.pop(context);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(

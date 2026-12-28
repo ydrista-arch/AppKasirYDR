@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
@@ -15,6 +16,14 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage> {
   String _selectedFilter = 'Semua';
   static const List<String> _filters = ['Semua', 'Draft', 'Selesai'];
+
+  final DateFormat _dateFormat = DateFormat('dd MMM yyyy', 'id_ID');
+  final DateFormat _timeFormat = DateFormat('HH:mm', 'id_ID');
+
+  String _formatDateTime(DateTime dt) {
+//    return '${_dateFormat.format(dt)} ▪ ${_timeFormat.format(dt)}';
+    return '${_dateFormat.format(dt)}, ${_timeFormat.format(dt)}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,19 +92,42 @@ class _HistoryPageState extends State<HistoryPage> {
                             isDraft ? Icons.save_as : Icons.check_circle,
                             color: isDraft ? Colors.orange : Colors.green,
                           ),
-                          title: Text(
-                            '${trx.id} • ${trx.status}',
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          title: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${trx.id} • ${trx.status}: ${_formatDateTime(trx.dateTime)}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+//                              const SizedBox(height: 2),
+//                              Text(
+//                                _formatDateTime(trx.dateTime),
+//                                style: const TextStyle(
+//                                  fontWeight: FontWeight.bold,
+//                                ),
+//                              ),
+                            ],
                           ),
-                          subtitle: Text(
-                            '${trx.items.length} jenis barang • Diskon ${formatRupiah(trx.discount)}',
-                          ),
-                          trailing: Text(
-                            formatRupiah(trx.total),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xff3629B7),
-                            ),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                formatRupiah(trx.total),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xff3629B7),
+                                ),
+                              ),
+                              Text(
+                                 isDraft
+                                 ? '${trx.items.length} jenis barang • Diskon ${formatRupiah(trx.discount)}'
+                                 : '${trx.items.length} jenis barang • Diterima ${formatRupiah(trx.cashReceived)} • Kembali ${formatRupiah(trx.changeAmount)}',
+                              ),
+//                          trailing: Text(
+
+                            ],
                           ),
                         ),
                       );

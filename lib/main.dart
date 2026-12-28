@@ -1,14 +1,33 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'pages/colors.dart';
 import 'pages/login.dart';
 import 'providers/cart_provider.dart';
 
-//** Inisialisasi provider di tingkat paling atas aplikasi */
-void main() {
+//** ------------------------------------------------------------------------------------------------ */
+//** Sesi-9 Instruksi 2                                                                               */
+//** Tambahkan inisialisasi `databaseFactoryFfiWeb` di `main.dart` menggunakan kondisi `if (kIsWeb)`. */
+//** ------------------------------------------------------------------------------------------------ */
+  
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWeb;
+  }
+
+  await initializeDateFormatting('id_ID');
+
+  final cartProvider = CartProvider();
+  await cartProvider.initFromDatabase();
+
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => CartProvider(),
+    ChangeNotifierProvider<CartProvider>.value(
+      value: cartProvider,
       child: const AppKasirYDR(),
     ),
   );

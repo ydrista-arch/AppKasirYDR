@@ -1,9 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:my_app/helpers/database_helper.dart';
 import 'package:provider/provider.dart';
 import 'login.dart';
 import '../providers/cart_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
+
+class _MenuProfil {
+  final String judul;
+  final IconData ikon;
+  final Widget tujuan;
+//  final VoidCallback onTap;
+
+  const _MenuProfil({
+    required this.judul,
+    required this.ikon,
+    required this.tujuan,
+//    required this.onTap,
+  });
+}
 
 class ProfilePage extends StatelessWidget {
   final String userEmail;
@@ -46,19 +61,19 @@ class ProfilePage extends StatelessWidget {
         title: Text(
           'Profil',
           style: GoogleFonts.poppins(
-              color: AppColors.blueColor,
-              fontWeight: FontWeight.w600,                 
-              fontSize: 14,               
+            color: AppColors.blueColor,
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
           ),
         ),
-          centerTitle: false,
+        centerTitle: false,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-           //** Gambar di atas dan di tengah + Email Pengguna*/
+            //** Gambar di atas dan di tengah + Email Pengguna*/
             Center(
               child: Image.asset(
                 'assets/images/logo.png',
@@ -116,39 +131,60 @@ class ProfilePage extends StatelessWidget {
 
             const SizedBox(height: 12.0),
 
-            //* Tombol keluar menuju halaman login
-            OutlinedButton.icon(
-              onPressed: () {
-                context.read<CartProvider>().clearCart();
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => const LoginPage()),
-                  (route) => false,
-                );
-              },               
-              icon: Icon(Icons.logout, color: AppColors.redColor),
-              label: Text(
-                'Keluar ke Halaman Login',
-                style: TextStyle(color: AppColors.redColor),
-              ),
+            //** Tombol Debug Print */
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () async {
+                      await DatabaseHelper.instance.debugPrintTables();
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Isi tabel products & transactions dicetak ke konsol.',
+                            ),
+                          ),
+                        );
+                    },
+                    icon: const Icon(
+                      Icons.bug_report_outlined,
+                      color: Color(0xff3629B7),
+                    ),
+                    label: const Text(
+                      'Debug Print',
+                      style: TextStyle(color: Color(0xff3629B7)),
+                    ),
+                  ),
+                ),
+
+                //* Tombol keluar menuju halaman login
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      context.read<CartProvider>().clearCart();
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => const LoginPage()),
+                        (route) => false,
+                      );
+                    },
+                    icon: Icon(Icons.logout, color: AppColors.redColor),
+                    label: Text(
+                      'Keluar ke Halaman Login',
+                      style: TextStyle(color: AppColors.redColor),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
   }
-}
-
-class _MenuProfil {
-  final String judul;
-  final IconData ikon;
-  final Widget tujuan;
-
-  const _MenuProfil({
-    required this.judul,
-    required this.ikon,
-    required this.tujuan,
-  });
 }
 
 class _HalamanTujuanMenu extends StatelessWidget {
@@ -159,15 +195,16 @@ class _HalamanTujuanMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(
-                judulMenu,
-                textAlign: TextAlign.left,
-                style: GoogleFonts.poppins(
-                    color: AppColors.blueColor,
-                    fontWeight: FontWeight.w600,                 
-                    fontSize: 14,               
-                  ),
-                ),
+      appBar: AppBar(
+        title: Text(
+          judulMenu,
+          textAlign: TextAlign.left,
+          style: GoogleFonts.poppins(
+            color: AppColors.blueColor,
+            fontWeight: FontWeight.w600,
+            fontSize: 14,
+          ),
+        ),
       ),
       body: Center(
         child: Text(

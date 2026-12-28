@@ -1,9 +1,3 @@
-//** ------------------------------------------------------------------------ */
-//** Sesi 8 - Instruksi 1:                                                    */
-//** Buatlah file model baru bernama cart_item.dart yang mendefinisikan       */
-//** struktur CartItem (id, title, price, quantity).                          */
-//** ------------------------------------------------------------------------ */
-
 //** Model untuk produk herbal */
 class HerbalProduct {
   final String id;
@@ -12,6 +6,8 @@ class HerbalProduct {
   final String category;
   final int price;
   final String image;
+  final int unit;  //** Stok awal */
+  final int stock; //** Stok akhir setelah transaksi */
 
   const HerbalProduct({
     required this.id,
@@ -20,7 +16,31 @@ class HerbalProduct {
     required this.category,
     required this.price,
     required this.image,
+    this.unit = 0,
+    this.stock = 0,
   });
+
+HerbalProduct copyWith({
+    String? id,
+    String? sku,
+    String? name,
+    String? category,
+    int? price,
+    String? image,
+    int? unit,
+    int? stock,
+  }) {
+    return HerbalProduct(
+      id: id ?? this.id,
+      sku: sku ?? this.sku,
+      name: name ?? this.name,
+      category: category ?? this.category,
+      price: price ?? this.price,
+      image: image ?? this.image,
+      unit: unit ?? this.unit,
+      stock: stock ?? this.stock,
+    );
+  }
 }
 
 class CartItem {
@@ -45,7 +65,9 @@ class TransactionRecord {
   final int tax;
   final int discount;
   final int total;
-  final String status; //** 'Selesai' atau 'Draft' */
+  final int cashReceived; //** Uang diterima kasir            */
+  final int changeAmount; //** Uang kembalian untuk pembeli   */
+  final String status; //** 'Selesai' atau 'Draft'            */
 
   const TransactionRecord({
     required this.id,
@@ -55,6 +77,8 @@ class TransactionRecord {
     required this.tax,
     required this.discount,
     required this.total,
+    this.cashReceived = 0,
+    this.changeAmount = 0,
     required this.status,
   });
 }
